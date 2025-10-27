@@ -1,15 +1,27 @@
 import type { PropsWithChildren, ReactElement } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
-  interpolate,
-  useAnimatedRef,
-  useAnimatedStyle,
-  useScrollOffset,
+    interpolate,
+    useAnimatedRef,
+    useAnimatedStyle,
+    useScrollOffset,
 } from 'react-native-reanimated';
 
-import { ThemedView } from '@/components/themed-view';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useThemeColor } from '@/hooks/use-theme-color';
+import { useColorScheme } from 'react-native';
+function useThemeColor(props: { light?: string; dark?: string } = {}, name: string) {
+  const scheme = (useColorScheme() ?? 'light') as 'light' | 'dark';
+  // prefer explicit color passed in props for the active scheme
+  if (props && (props as any)[scheme]) return (props as any)[scheme];
+
+  // basic defaults — extend as needed for other color names
+  const defaults: Record<string, { light: string; dark: string }> = {
+    background: { light: '#ffffff', dark: '#0a0a0a' },
+    text: { light: '#000000', dark: '#ffffff' },
+  };
+
+  return defaults[name as keyof typeof defaults]?.[scheme] ?? (scheme === 'dark' ? '#0a0a0a' : '#ffffff');
+}
+import { ThemedView } from '@/src/components/themed-view';
 
 const HEADER_HEIGHT = 250;
 
